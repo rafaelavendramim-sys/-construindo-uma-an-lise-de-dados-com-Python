@@ -1,0 +1,23 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv("vendas.csv")
+df.head()
+df.info()
+df["Data"] = pd.to_datetime(df["Data"])
+df["Receita Total"] = df["Quantidade"] * df["Preço Unitário"]
+print("Receita total:", df["Receita Total"].sum())
+print("Produto mais vendido:", df["Produto"].value_counts().idxmax())
+print("Categoria com maior receita:", df.groupby("Categoria")["Receita Total"].sum().idxmax())
+# Receita por categoria
+plt.figure(figsize=(8,5))
+sns.barplot(x="Categoria", y="Receita Total", data=df, estimator=sum)
+plt.title("Receita por Categoria")
+plt.show()
+
+# Evolução da receita ao longo do tempo
+df_mensal = df.resample("M", on="Data")["Receita Total"].sum()
+df_mensal.plot(title="Receita Mensal", figsize=(10,5))
+plt.ylabel("Receita")
+plt.show()
